@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MacBook Pro Buyer Check</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--g:#16a34a;--r:#dc2626;--y:#d97706;--b:#2563eb;--bg:#f8fafc;--card:#fff;--bdr:#e2e8f0;--txt:#0f172a;--mu:#64748b;--rr:10px}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.6;font-size:15px}
+
+    /* sticky bar */
+    #pgbar{position:sticky;top:0;z-index:100;background:var(--card);border-bottom:1px solid var(--bdr);padding:10px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+    #pgbar .lbl{font-size:13px;color:var(--mu);white-space:nowrap}
+    #pgtrack{flex:1;height:8px;background:var(--bdr);border-radius:99px;overflow:hidden}
+    #pgfill{height:100%;width:0%;background:var(--g);border-radius:99px;transition:width .3s,background .3s}
+    #pgcount{font-size:13px;font-weight:600;white-space:nowrap}
+    #vbadge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--bdr);color:var(--mu);white-space:nowrap;transition:all .3s}
+
+    .wrap{max-width:840px;margin:0 auto;padding:0 16px 80px}
+
+    /* hero */
+    .hero{padding:48px 0 32px;text-align:center}
+    .pill{display:inline-block;background:#dcfce7;color:var(--g);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 12px;border-radius:99px;margin-bottom:14px}
+    .hero h1{font-size:2rem;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+    .hero p{color:var(--mu);max-width:500px;margin:0 auto}
+
+    /* card */
+    .card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--rr);margin-bottom:20px;overflow:hidden}
+    .card-hdr{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--bdr);background:#f8fafc}
+    .snum{background:var(--txt);color:#fff;font-size:11px;font-weight:800;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .card-hdr h2{font-size:1rem;font-weight:700}
+    .card-hdr .sub{font-size:12px;color:var(--mu);margin-top:1px}
+    .card-body{padding:20px}
+
+    /* script */
+    .sw{position:relative}
+    pre{background:#0f172a;color:#e2e8f0;font-family:"SF Mono","Fira Code",monospace;font-size:11.5px;line-height:1.65;padding:20px;border-radius:var(--rr);overflow:auto;max-height:460px;white-space:pre}
+    .cbtn{position:absolute;top:10px;right:10px;background:#334155;color:#94a3b8;border:none;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+    .cbtn:hover{background:#475569;color:#fff}
+    .cbtn.copied{background:var(--g);color:#fff}
+    .hint{margin-top:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px 16px;font-size:13px;color:#92400e}
+    .hint strong{display:block;margin-bottom:4px}
+    code{background:#fef3c7;padding:1px 6px;border-radius:4px;font-family:monospace;font-size:12px}
+
+    /* checklist */
+    .cat{display:flex;align-items:center;gap:8px;margin:28px 0 10px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--mu);border-bottom:2px solid var(--bdr);padding-bottom:6px}
+    .cat .ico{font-size:15px}
+    .cat .cp{margin-left:auto;font-size:11px;font-weight:700}
+
+    .ci{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--bdr);cursor:pointer;user-select:none}
+    .ci:last-child{border-bottom:none}
+    .ci input[type=checkbox]{appearance:none;width:18px;height:18px;border:2px solid #cbd5e1;border-radius:5px;flex-shrink:0;margin-top:2px;cursor:pointer;transition:all .15s;position:relative}
+    .ci input[type=checkbox]:checked{background:var(--g);border-color:var(--g)}
+    .ci input[type=checkbox]:checked::after{content:'';position:absolute;left:3px;top:0;width:6px;height:10px;border:2px solid #fff;border-top:none;border-left:none;transform:rotate(45deg)}
+    .ci.fi input[type=checkbox]:checked{background:var(--r);border-color:var(--r)}
+    .ci.wi input[type=checkbox]:checked{background:var(--y);border-color:var(--y)}
+    .ct{flex:1}
+    .ct .t{font-size:14px;font-weight:500}
+    .ct .d{font-size:12px;color:var(--mu);margin-top:2px}
+    .ci.ck .ct .t{text-decoration:line-through;color:var(--mu)}
+    .bdg{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;flex-shrink:0;margin-top:3px}
+    .bdg.c{background:#fee2e2;color:var(--r)}
+    .bdg.w{background:#fef3c7;color:var(--y)}
+
+    /* verdict */
+    #vbox{border-radius:var(--rr);padding:22px 24px;margin-top:24px;text-align:center;border:2px solid var(--bdr);background:var(--card);transition:all .3s}
+    #vbox .vi{font-size:2.2rem;margin-bottom:8px}
+    #vbox .vt{font-size:1.2rem;font-weight:800;margin-bottom:4px}
+    #vbox .vs{font-size:13px;color:var(--mu)}
+    #vbox.vg{border-color:var(--g);background:#f0fdf4}
+    #vbox.vy{border-color:var(--y);background:#fffbeb}
+    #vbox.vr{border-color:var(--r);background:#fff1f2}
+    #vbox.vg .vt{color:var(--g)}
+    #vbox.vy .vt{color:var(--y)}
+    #vbox.vr .vt{color:var(--r)}
+    .rbtn{display:block;margin:14px auto 0;background:none;border:1px solid var(--bdr);border-radius:8px;padding:8px 20px;font-size:13px;color:var(--mu);cursor:pointer}
+    .rbtn:hover{background:var(--bg)}
+
+    @media(max-width:500px){.hero h1{font-size:1.5rem}pre{font-size:10.5px}}
+  </style>
+</head>
+<body>
+
+<div id="pgbar">
+  <span class="lbl">Manual checks</span>
+  <div id="pgtrack"><div id="pgfill"></div></div>
+  <span id="pgcount">0 / 0</span>
+  <span id="vbadge">—</span>
+</div>
+
+<div class="wrap">
+
+  <div class="hero">
+    <div class="pill">Used MacBook Buyer Tool</div>
+    <h1>MacBook Pro 14&Prime; M2 Pro<br>Complete Verification</h1>
+    <p>Run the script first, then work through every manual check below. Takes ~15 min total. Don't skip anything.</p>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="card">
+    <div class="card-hdr">
+      <div class="snum">1</div>
+      <div>
+        <h2>Run the Diagnostic Script</h2>
+        <div class="sub">Ask seller: open Terminal (Cmd+Space → "Terminal"), paste this, press Enter</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="sw">
+        <button class="cbtn" id="copyBtn" onclick="copyScript()">Copy</button>
+        <pre id="script-code">#!/bin/bash
+# ══════════════════════════════════════════════════════════
+#  MacBook Pro Buyer Check v2.0
+#  Paste entire block into Terminal and press Enter
+# ══════════════════════════════════════════════════════════
+
+PASS=0; FAIL=0; WARN=0
+pass(){ printf "  \033[32m✅ PASS\033[0m  %s\n" "$1"; ((PASS++)); }
+fail(){ printf "  \033[31m❌ FAIL\033[0m  %s\n" "$1"; ((FAIL++)); }
+warn(){ printf "  \033[33m⚠️  WARN\033[0m  %s\n" "$1"; ((WARN++)); }
+info(){ printf "  \033[34mℹ️  INFO\033[0m  %s\n" "$1"; }
+hdr() { printf "\n\033[1m── %s\033[0m\n" "$1"; }
+
+clear
+echo ""
+printf "\033[1m╔═══════════════════════════════════════╗\033[0m\n"
+printf "\033[1m║    MacBook Pro Buyer Check  v2.0     ║\033[0m\n"
+printf "\033[1m╚═══════════════════════════════════════╝\033[0m\n"
+
+# ── HARDWARE ─────────────────────────────────────────────
+hdr "HARDWARE"
+
+uname -m | grep -q "arm64" && pass "Apple Silicon (arm64)" || fail "Not Apple Silicon"
+
+CHIP=$(system_profiler SPHardwareDataType | awk -F': ' '/Chip/{print $2}')
+echo "$CHIP" | grep -q "M2 Pro" \
+  && pass "M2 Pro chip confirmed: $CHIP" \
+  || fail "Chip mismatch — found: $CHIP"
+
+RAM=$(system_profiler SPHardwareDataType | awk -F': ' '/Memory:/{print $2}')
+echo "$RAM" | grep -q "16 GB" \
+  && pass "16 GB RAM: $RAM" \
+  || fail "RAM mismatch — found: $RAM"
+
+MODEL=$(system_profiler SPHardwareDataType | awk -F': ' '/Model Name/{print $2}')
+MODELID=$(system_profiler SPHardwareDataType | awk -F': ' '/Model Identifier/{print $2}')
+info "Model: $MODEL  ($MODELID)"
+
+SERIAL=$(system_profiler SPHardwareDataType | awk -F': ' '/Serial Number \(system\)/{print $2}')
+info "Serial: $SERIAL  ← verify at checkcoverage.apple.com"
+
+PCORES=$(sysctl -n hw.perflevel0.physicalcpu 2>/dev/null || echo "?")
+ECORES=$(sysctl -n hw.perflevel1.physicalcpu 2>/dev/null || echo "?")
+GPUCORES=$(system_profiler SPDisplaysDataType | awk -F': ' '/Total Number of Cores/{print $2}' | head -1)
+info "CPU: ${PCORES}P + ${ECORES}E cores  |  GPU: ${GPUCORES:-?} cores"
+
+# ── STORAGE ──────────────────────────────────────────────
+hdr "STORAGE"
+
+NVME=$(system_profiler SPNVMeDataType | grep -m1 "Capacity" | awk -F': ' '{print $2}')
+system_profiler SPNVMeDataType | grep -q "512" \
+  && pass "512 GB NVMe SSD confirmed" \
+  || fail "Storage mismatch — found: $NVME"
+info "Capacity: $NVME"
+
+SMART=$(diskutil info /dev/disk0 2>/dev/null | awk -F': ' '/SMART Status/{gsub(/ /,"",$2); print $2}')
+[[ "$SMART" == "Verified" ]] \
+  && pass "SMART status: Verified" \
+  || fail "SMART status: ${SMART:-unreadable}"
+
+FREE=$(df -h / | awk 'NR==2{print $4}')
+info "Free space available: $FREE"
+
+# ── BATTERY ──────────────────────────────────────────────
+hdr "BATTERY"
+
+CYCLE=$(ioreg -l | awk '/CycleCount/{print $NF; exit}')
+RAWMAX=$(ioreg -l | awk '/AppleRawMaxCapacity/{print $NF; exit}')
+DESIGN=$(ioreg -l | awk '/DesignCapacity/{print $NF; exit}')
+TEMPR=$(ioreg -l | awk '/"Temperature"/{print $NF; exit}')
+COND=$(system_profiler SPPowerDataType | awk -F': ' '/Condition/{print $2}')
+
+if [[ -n "$CYCLE" ]]; then
+  if   [[ $CYCLE -lt 100 ]]; then pass "Battery cycles: $CYCLE  (excellent — nearly new)";
+  elif [[ $CYCLE -lt 200 ]]; then pass "Battery cycles: $CYCLE  (good)";
+  elif [[ $CYCLE -lt 500 ]]; then warn "Battery cycles: $CYCLE  (moderate — negotiate price)";
+  else fail "Battery cycles: $CYCLE  (high — likely needs replacement soon)"; fi
+else fail "Could not read battery cycle count"; fi
+
+if [[ -n "$RAWMAX" && -n "$DESIGN" && "$DESIGN" -gt 0 ]]; then
+  HEALTH=$(echo "scale=1; $RAWMAX*100/$DESIGN" | bc 2>/dev/null || echo "?")
+  PCT=${HEALTH%.*}
+  if   [[ "$PCT" -ge 95 ]]; then pass "Battery health: ${HEALTH}%  (excellent)";
+  elif [[ "$PCT" -ge 85 ]]; then pass "Battery health: ${HEALTH}%  (good)";
+  elif [[ "$PCT" -ge 80 ]]; then warn "Battery health: ${HEALTH}%  (acceptable)";
+  else fail "Battery health: ${HEALTH}%  (degraded — negotiate or walk)"; fi
+  info "Capacity: $RAWMAX / $DESIGN mAh"
+else
+  FB=$(system_profiler SPPowerDataType | awk -F': ' '/Maximum Capacity/{print $2}')
+  info "Battery capacity (fallback): ${FB:-run as admin for accurate reading}"
+fi
+
+if [[ -n "$TEMPR" ]]; then
+  TC=$(echo "scale=1; $TEMPR/100" | bc 2>/dev/null || echo "?")
+  TI=${TC%.*}
+  if   [[ -n "$TI" && "$TI" -le 40 ]]; then pass "Battery temp: ${TC}°C  (normal)";
+  elif [[ -n "$TI" && "$TI" -le 50 ]]; then warn "Battery temp: ${TC}°C  (warm)";
+  elif [[ -n "$TI" ]]; then fail "Battery temp: ${TC}°C  (hot)"; fi
+fi
+
+[[ "$COND" == "Normal" ]] \
+  && pass "Battery condition: Normal" \
+  || warn "Battery condition: ${COND:-unknown}"
+
+# ── SECURITY ─────────────────────────────────────────────
+hdr "SECURITY"
+
+MDM=$(profiles status -type enrollment 2>&1)
+echo "$MDM" | grep -qi "not enrolled\|No" \
+  && pass "Not MDM enrolled" \
+  || fail "MDM ENROLLED — was a corporate/school device: $MDM"
+
+PC=$(profiles list 2>/dev/null | grep -c "attribute:" 2>/dev/null || echo 0)
+[[ "$PC" -eq 0 ]] \
+  && pass "No configuration profiles installed" \
+  || warn "$PC config profile(s) present — inspect: profiles list"
+
+SIP=$(csrutil status 2>/dev/null)
+echo "$SIP" | grep -q "enabled" \
+  && pass "SIP (System Integrity Protection): enabled" \
+  || fail "SIP: DISABLED — system has been tampered with"
+
+GK=$(spctl --status 2>/dev/null)
+echo "$GK" | grep -q "enabled" \
+  && pass "Gatekeeper: enabled" \
+  || warn "Gatekeeper: disabled"
+
+FV=$(fdesetup status 2>/dev/null)
+echo "$FV" | grep -q "On" \
+  && pass "FileVault: On (encrypted — fine, resets on erase)" \
+  || info "FileVault: Off"
+
+FW=$(firmwarepasswd -check 2>/dev/null)
+echo "$FW" | grep -qi "No\|Password Enabled: No" \
+  && pass "No firmware password set" \
+  || fail "Firmware password SET — seller must remove it (requires Recovery Mode)"
+
+IC=$(defaults read MobileMeAccounts 2>/dev/null | awk -F'"' '/AccountID/{print $2}' | head -1)
+[[ -n "$IC" ]] \
+  && warn "iCloud signed in as: $IC — must sign out + erase before you pay" \
+  || pass "No iCloud account signed in"
+
+FMM=$(nvram -x -p 2>/dev/null | grep "fmm-mobileme-token-FMM" | head -1)
+[[ -n "$FMM" ]] \
+  && warn "Find My token in NVRAM — confirm it is OFF after factory reset" \
+  || pass "No Find My token in NVRAM"
+
+PANICS=$(ls /Library/Logs/DiagnosticReports/*.panic 2>/dev/null | wc -l | tr -d ' ')
+[[ "$PANICS" -eq 0 ]] \
+  && pass "No kernel panic logs found" \
+  || warn "$PANICS kernel panic log(s) — ls /Library/Logs/DiagnosticReports/"
+
+# ── DISPLAY ──────────────────────────────────────────────
+hdr "DISPLAY"
+
+DISP=$(system_profiler SPDisplaysDataType)
+echo "$DISP" | grep -q "3024" \
+  && pass "Display: 3024×1964 Liquid Retina XDR" \
+  || info "Display res: $(echo "$DISP" | awk -F': ' '/Resolution/{print $2}' | head -1)"
+echo "$DISP" | grep -qi "Built-in\|Color LCD" \
+  && pass "Built-in display detected" \
+  || warn "Built-in display not showing in profiler (may be off)"
+VRAM=$(echo "$DISP" | awk -F': ' '/VRAM/{print $2}' | head -1)
+info "GPU VRAM: ${VRAM:-unified / shared memory}"
+
+# ── NETWORK ──────────────────────────────────────────────
+hdr "NETWORK"
+
+WC=$(system_profiler SPAirPortDataType | awk -F': ' '/Card Type/{print $2}' | head -1)
+[[ -n "$WC" ]] && pass "Wi-Fi card: $WC" || fail "Wi-Fi not detected"
+WM=$(system_profiler SPAirPortDataType | awk -F': ' '/Supported PHY Modes/{print $2}' | head -1)
+info "Wi-Fi standards: ${WM:-unknown}"
+BTA=$(system_profiler SPBluetoothDataType | grep -c "Address" || echo 0)
+[[ "$BTA" -ge 1 ]] && pass "Bluetooth: detected" || fail "Bluetooth not detected"
+
+# ── PORTS & IO ───────────────────────────────────────────
+hdr "PORTS & IO"
+
+TB=$(system_profiler SPThunderboltDataType 2>/dev/null | grep -c "Device Name" || echo 0)
+info "Thunderbolt entries detected: $TB"
+USB=$(system_profiler SPUSBDataType 2>/dev/null | grep -c "Product ID" || echo 0)
+info "USB devices detected: $USB"
+CAM=$(system_profiler SPCameraDataType 2>/dev/null | awk -F': ' '/Model ID/{print $2}' | head -1)
+[[ -n "$CAM" ]] && pass "Camera: $CAM" || fail "FaceTime camera not detected"
+AUD=$(system_profiler SPAudioDataType 2>/dev/null | grep -c "Manufacturer" || echo 0)
+[[ "$AUD" -ge 1 ]] && pass "$AUD audio device(s) detected" || warn "No audio devices detected"
+
+# ── SYSTEM ───────────────────────────────────────────────
+hdr "SYSTEM"
+
+MACOS=$(sw_vers -productVersion)
+BUILD=$(sw_vers -buildVersion)
+MAJ=${MACOS%%.*}
+[[ "$MAJ" -ge 13 ]] \
+  && pass "macOS $MACOS ($BUILD)" \
+  || warn "macOS $MACOS — older than Ventura"
+
+THERMAL=$(pmset -g therm 2>/dev/null | awk '/CPU_Scheduler_Limit/{print $3}')
+[[ -n "$THERMAL" ]] && {
+  [[ "$THERMAL" == "100" ]] \
+    && pass "Thermal: no throttling (CPU at full capacity)" \
+    || warn "CPU throttled to ${THERMAL}% — machine may be running hot"; }
+
+LOAD=$(sysctl -n vm.loadavg 2>/dev/null | awk '{print $2}')
+info "1-min load average: ${LOAD:-unknown}"
+
+# ── SUMMARY ──────────────────────────────────────────────
+echo ""
+printf "\033[1m╔═══════════════════════════════════════╗\033[0m\n"
+printf "\033[1m║             RESULTS                  ║\033[0m\n"
+printf "\033[1m╠═══════════════════════════════════════╣\033[0m\n"
+printf "\033[1m║  ✅ Passed : %-22s║\033[0m\n" "$PASS checks"
+printf "\033[1m║  ⚠️  Warned : %-22s║\033[0m\n" "$WARN checks"
+printf "\033[1m║  ❌ Failed : %-22s║\033[0m\n" "$FAIL checks"
+printf "\033[1m╠═══════════════════════════════════════╣\033[0m\n"
+if   [[ $FAIL -eq 0 && $WARN -le 1 ]]; then
+  printf "\033[32m\033[1m║  🟢  SAFE TO BUY                    ║\033[0m\n"
+elif [[ $FAIL -eq 0 ]]; then
+  printf "\033[33m\033[1m║  🟡  PROCEED WITH CAUTION           ║\033[0m\n"
+elif [[ $FAIL -le 2 ]]; then
+  printf "\033[33m\033[1m║  🟡  NEGOTIATE OR WALK AWAY         ║\033[0m\n"
+else
+  printf "\033[31m\033[1m║  🔴  WALK AWAY                      ║\033[0m\n"
+fi
+printf "\033[1m╠═══════════════════════════════════════╣\033[0m\n"
+printf "\033[1m║  ⚠️  Still do the manual checks!      ║\033[0m\n"
+printf "\033[1m║  Serial → checkcoverage.apple.com     ║\033[0m\n"
+printf "\033[1m╚═══════════════════════════════════════╝\033[0m\n"
+echo ""</pre>
+      </div>
+      <div class="hint">
+        <strong>How to run:</strong>
+        Click <strong>Copy</strong> above → on the seller's Mac: <code>Cmd+Space</code> → type "Terminal" → <code>Cmd+V</code> to paste → <code>Enter</code>. Takes about 10 seconds.
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card">
+    <div class="card-hdr">
+      <div class="snum">2</div>
+      <div>
+        <h2>Manual Checks</h2>
+        <div class="sub">Tick each item as you verify it. Red = dealbreaker. Yellow = negotiate.</div>
+      </div>
+    </div>
+    <div class="card-body" id="checklist">
+
+      <!-- BEFORE YOU START -->
+      <div class="cat"><span class="ico">🔐</span> Before You Start <span class="cp" id="cp-0"></span></div>
+
+      <label class="ci fi" data-cat="0">
+        <input type="checkbox" /><div class="ct"><div class="t">Verify serial number matches what seller stated</div><div class="d">Apple menu → About This Mac. Then check at checkcoverage.apple.com — confirm NOT reported lost/stolen</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci fi" data-cat="0">
+        <input type="checkbox" /><div class="ct"><div class="t">No "Remote Management" or MDM banner visible</div><div class="d">Would appear at the top of the screen on first boot — red flag if present</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci fi" data-cat="0">
+        <input type="checkbox" /><div class="ct"><div class="t">iCloud is signed out (or seller signs out in front of you)</div><div class="d">Apple menu → System Settings → [Name] → Sign Out. Must be done before purchase</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci fi" data-cat="0">
+        <input type="checkbox" /><div class="ct"><div class="t">Find My is OFF</div><div class="d">System Settings → [Name] → Find My. If on, seller must turn it off — otherwise activation lock will block you</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci" data-cat="0">
+        <input type="checkbox" /><div class="ct"><div class="t">Warranty still valid (Apple Care or standard)</div><div class="d">checkcoverage.apple.com — note expiry date. Standard warranty is 1 year from purchase</div></div>
+      </label>
+      <label class="ci wi" data-cat="0">
+        <input type="checkbox" /><div class="ct"><div class="t">Seller can show original purchase receipt or invoice</div><div class="d">Proves legitimate ownership and purchase date. Not mandatory but very useful</div></div><span class="bdg w">RECOMMENDED</span>
+      </label>
+
+      <!-- PHYSICAL CONDITION -->
+      <div class="cat"><span class="ico">🔍</span> Physical Condition <span class="cp" id="cp-1"></span></div>
+
+      <label class="ci" data-cat="1">
+        <input type="checkbox" /><div class="ct"><div class="t">No dents on the aluminum chassis</div><div class="d">Check all four corners and edges — even small dents indicate drops</div></div>
+      </label>
+      <label class="ci" data-cat="1">
+        <input type="checkbox" /><div class="ct"><div class="t">No deep scratches on the lid or bottom</div><div class="d">Minor surface scratches are fine. Deep gouges or cracks are red flags</div></div>
+      </label>
+      <label class="ci" data-cat="1">
+        <input type="checkbox" /><div class="ct"><div class="t">All four rubber feet are present and intact</div><div class="d">Lift the Mac — check the underside. Missing feet often means hard surface drops</div></div>
+      </label>
+      <label class="ci" data-cat="1">
+        <input type="checkbox" /><div class="ct"><div class="t">MagSafe port area has no burn marks or discoloration</div><div class="d">Inspect the charging port area carefully — scorch marks = power issues</div></div>
+      </label>
+      <label class="ci" data-cat="1">
+        <input type="checkbox" /><div class="ct"><div class="t">Hinge opens and closes smoothly</div><div class="d">No grinding, no wobble, no creak. Lid should stay at any angle without flopping</div></div>
+      </label>
+      <label class="ci" data-cat="1">
+        <input type="checkbox" /><div class="ct"><div class="t">Lid closes flush with no visible gap</div><div class="d">Look at the gap between lid and body when closed — should be even and minimal</div></div>
+      </label>
+      <label class="ci" data-cat="1">
+        <input type="checkbox" /><div class="ct"><div class="t">No liquid damage indicators</div><div class="d">Check Thunderbolt ports and MagSafe with a flashlight — look for corrosion or staining inside ports</div></div>
+      </label>
+
+      <!-- DISPLAY -->
+      <div class="cat"><span class="ico">🖥️</span> Display <span class="cp" id="cp-2"></span></div>
+
+      <label class="ci fi" data-cat="2">
+        <input type="checkbox" /><div class="ct"><div class="t">No dead or stuck pixels</div><div class="d">Go to a pure white page, then black — look for any dots that don't change. Try jscreenfix.com or deadpixeltest.com</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci fi" data-cat="2">
+        <input type="checkbox" /><div class="ct"><div class="t">No screen cracks or internal damage</div><div class="d">Inspect from an angle in bright light. Any cracks in the panel = very expensive to replace</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci" data-cat="2">
+        <input type="checkbox" /><div class="ct"><div class="t">No backlight bleed or "flashlight" effect</div><div class="d">In a dim room, show a fully black screen and look at corners/edges for light leaking through</div></div>
+      </label>
+      <label class="ci" data-cat="2">
+        <input type="checkbox" /><div class="ct"><div class="t">No screen burn-in or image retention</div><div class="d">Show a solid grey screen — no ghost images from previously displayed content</div></div>
+      </label>
+      <label class="ci" data-cat="2">
+        <input type="checkbox" /><div class="ct"><div class="t">Brightness goes from very dim to very bright smoothly</div><div class="d">Hold F1 down to minimum, then F2 to maximum. Should be even with no flickering</div></div>
+      </label>
+      <label class="ci" data-cat="2">
+        <input type="checkbox" /><div class="ct"><div class="t">No flickering or color distortion</div><div class="d">Scroll a webpage rapidly, change brightness — look for any flickering or color bands</div></div>
+      </label>
+      <label class="ci" data-cat="2">
+        <input type="checkbox" /><div class="ct"><div class="t">ProMotion 120Hz feels silky smooth</div><div class="d">Open Safari and scroll a long page quickly — should feel noticeably smoother than a 60Hz screen</div></div>
+      </label>
+      <label class="ci" data-cat="2">
+        <input type="checkbox" /><div class="ct"><div class="t">True Tone works (color adjusts to ambient light)</div><div class="d">System Settings → Displays → toggle True Tone on/off — color temp should shift</div></div>
+      </label>
+      <label class="ci" data-cat="2">
+        <input type="checkbox" /><div class="ct"><div class="t">No yellowing or uneven tint across the panel</div><div class="d">Show a pure white page — look for any yellow, pink, or blue tinting in corners</div></div>
+      </label>
+      <label class="ci" data-cat="2">
+        <input type="checkbox" /><div class="ct"><div class="t">Notch camera area has no pressure cracks</div><div class="d">Inspect the top-center of the display for any cracks radiating from the notch</div></div>
+      </label>
+
+      <!-- KEYBOARD -->
+      <div class="cat"><span class="ico">⌨️</span> Keyboard <span class="cp" id="cp-3"></span></div>
+
+      <label class="ci fi" data-cat="3">
+        <input type="checkbox" /><div class="ct"><div class="t">Every key works — test with keyboardtester.com</div><div class="d">Open the site in a browser and press every single key including modifiers. Any missing = problem</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci fi" data-cat="3">
+        <input type="checkbox" /><div class="ct"><div class="t">Touch ID fingerprint sensor responds and unlocks</div><div class="d">Rest your finger on the power button — should light up and unlock. Try enrolling a finger if it's been erased</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci" data-cat="3">
+        <input type="checkbox" /><div class="ct"><div class="t">All keys have consistent click feel — no mushy or stuck keys</div><div class="d">Press each key deliberately — should feel uniform. Any key that sticks or feels different = issue</div></div>
+      </label>
+      <label class="ci" data-cat="3">
+        <input type="checkbox" /><div class="ct"><div class="t">Keyboard backlight works at all levels</div><div class="d">In a lit room: Fn+F5 (down) and Fn+F6 (up). Check brightness changes evenly across all keys</div></div>
+      </label>
+      <label class="ci" data-cat="3">
+        <input type="checkbox" /><div class="ct"><div class="t">Function row keys all work (F1–F12 + media keys)</div><div class="d">Test: brightness, volume, mute, media playback, screen lock, Mission Control</div></div>
+      </label>
+      <label class="ci" data-cat="3">
+        <input type="checkbox" /><div class="ct"><div class="t">No keys with worn-off legends</div><div class="d">Look closely at frequently-used keys (A, S, E, space, etc.) — worn letters indicate heavy use</div></div>
+      </label>
+      <label class="ci" data-cat="3">
+        <input type="checkbox" /><div class="ct"><div class="t">Caps Lock indicator LED works</div><div class="d">Press Caps Lock — the small green dot on the key should light up</div></div>
+      </label>
+
+      <!-- TRACKPAD -->
+      <div class="cat"><span class="ico">🖱️</span> Trackpad <span class="cp" id="cp-4"></span></div>
+
+      <label class="ci fi" data-cat="4">
+        <input type="checkbox" /><div class="ct"><div class="t">Clicks at all four corners</div><div class="d">Press firmly at top-left, top-right, bottom-left, bottom-right corners — should all register</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci" data-cat="4">
+        <input type="checkbox" /><div class="ct"><div class="t">Force Touch / haptic feedback works</div><div class="d">Press lightly for normal click, press harder for Force Click — should feel like two distinct levels</div></div>
+      </label>
+      <label class="ci" data-cat="4">
+        <input type="checkbox" /><div class="ct"><div class="t">Two-finger scroll is smooth in all directions</div><div class="d">Scroll a webpage up/down/left/right — should be buttery, no skipping or lag</div></div>
+      </label>
+      <label class="ci" data-cat="4">
+        <input type="checkbox" /><div class="ct"><div class="t">Pinch-to-zoom works</div><div class="d">Open a photo or webpage and pinch with two fingers</div></div>
+      </label>
+      <label class="ci" data-cat="4">
+        <input type="checkbox" /><div class="ct"><div class="t">Three-finger swipe switches apps/spaces</div><div class="d">Have two windows open — swipe three fingers left/right to switch</div></div>
+      </label>
+      <label class="ci" data-cat="4">
+        <input type="checkbox" /><div class="ct"><div class="t">No rattling, clicking, or loose feel when touched</div><div class="d">Gently press the surface without clicking — should feel solid, no rattle</div></div>
+      </label>
+      <label class="ci" data-cat="4">
+        <input type="checkbox" /><div class="ct"><div class="t">No dead zones — cursor moves from every part of the trackpad</div><div class="d">Move your finger slowly across the entire surface including edges and corners</div></div>
+      </label>
+
+      <!-- SPEAKERS & AUDIO -->
+      <div class="cat"><span class="ico">🔊</span> Speakers & Audio <span class="cp" id="cp-5"></span></div>
+
+      <label class="ci fi" data-cat="5">
+        <input type="checkbox" /><div class="ct"><div class="t">Both left AND right speakers work</div><div class="d">Play music, pan audio left then right in system settings — confirm stereo separation</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci" data-cat="5">
+        <input type="checkbox" /><div class="ct"><div class="t">No crackling or distortion at high volume</div><div class="d">Play music at 100% volume — any crackle or buzzing = blown speaker or debris</div></div>
+      </label>
+      <label class="ci" data-cat="5">
+        <input type="checkbox" /><div class="ct"><div class="t">Volume changes smoothly across all levels</div><div class="d">Hold volume up/down — should go from silent to loud evenly</div></div>
+      </label>
+      <label class="ci" data-cat="5">
+        <input type="checkbox" /><div class="ct"><div class="t">3.5mm headphone jack works</div><div class="d">Plug in headphones — audio should switch immediately. Try both stereo channels</div></div>
+      </label>
+      <label class="ci" data-cat="5">
+        <input type="checkbox" /><div class="ct"><div class="t">Microphone works</div><div class="d">Open Voice Memos (or QuickTime → New Audio Recording) and record yourself — playback should be clear</div></div>
+      </label>
+      <label class="ci" data-cat="5">
+        <input type="checkbox" /><div class="ct"><div class="t">Mute key (F10) silences audio instantly</div><div class="d">Play audio, press F10 — should go silent immediately</div></div>
+      </label>
+
+      <!-- CAMERA -->
+      <div class="cat"><span class="ico">📷</span> Camera <span class="cp" id="cp-6"></span></div>
+
+      <label class="ci fi" data-cat="6">
+        <input type="checkbox" /><div class="ct"><div class="t">FaceTime HD camera opens and shows clear image</div><div class="d">Open Photo Booth or FaceTime — image should be sharp, no greenish tint, no blank screen</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci" data-cat="6">
+        <input type="checkbox" /><div class="ct"><div class="t">Green camera indicator LED activates when camera is in use</div><div class="d">While Photo Booth is open, confirm the green LED next to the camera is lit</div></div>
+      </label>
+      <label class="ci" data-cat="6">
+        <input type="checkbox" /><div class="ct"><div class="t">No dead pixels or green blobs in camera feed</div><div class="d">Look at the camera preview carefully — any fixed discoloration = sensor damage</div></div>
+      </label>
+      <label class="ci" data-cat="6">
+        <input type="checkbox" /><div class="ct"><div class="t">Center Stage or video effects work (if on macOS Ventura+)</div><div class="d">In FaceTime or Photo Booth, check the Video Effects options in Control Center</div></div>
+      </label>
+
+      <!-- PORTS -->
+      <div class="cat"><span class="ico">🔌</span> Ports & Connections <span class="cp" id="cp-7"></span></div>
+
+      <label class="ci fi" data-cat="7">
+        <input type="checkbox" /><div class="ct"><div class="t">MagSafe 3 port works — amber light when charging</div><div class="d">Plug in the MagSafe cable — amber = charging, green = full. Should snap on magnetically</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci fi" data-cat="7">
+        <input type="checkbox" /><div class="ct"><div class="t">Left Thunderbolt 4 port 1 works (data + charging)</div><div class="d">Plug a USB-C device or charger — confirm device is recognized or charging starts</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci fi" data-cat="7">
+        <input type="checkbox" /><div class="ct"><div class="t">Left Thunderbolt 4 port 2 works (data + charging)</div><div class="d">Same check on the other left port — both must work independently</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci" data-cat="7">
+        <input type="checkbox" /><div class="ct"><div class="t">HDMI 2.1 port works (right side)</div><div class="d">Connect to an external display or TV via HDMI — image should appear at native resolution</div></div>
+      </label>
+      <label class="ci" data-cat="7">
+        <input type="checkbox" /><div class="ct"><div class="t">SD card slot works (right side)</div><div class="d">Insert an SD card — should appear on Desktop or in Finder within seconds</div></div>
+      </label>
+      <label class="ci" data-cat="7">
+        <input type="checkbox" /><div class="ct"><div class="t">No visible damage, bent pins, or debris in any port</div><div class="d">Use a flashlight and look into every port — debris or bent contacts = expensive repair</div></div>
+      </label>
+      <label class="ci" data-cat="7">
+        <input type="checkbox" /><div class="ct"><div class="t">Headphone jack accepts a plug smoothly (no sticking)</div><div class="d">Insert and remove a 3.5mm plug — should be smooth, not tight or loose</div></div>
+      </label>
+
+      <!-- WIRELESS -->
+      <div class="cat"><span class="ico">📶</span> Wireless <span class="cp" id="cp-8"></span></div>
+
+      <label class="ci fi" data-cat="8">
+        <input type="checkbox" /><div class="ct"><div class="t">Wi-Fi connects to a 5GHz network and loads pages</div><div class="d">Join a 5GHz network — open a few heavy websites and confirm fast, stable loading</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci" data-cat="8">
+        <input type="checkbox" /><div class="ct"><div class="t">Bluetooth pairs a device successfully</div><div class="d">Pair AirPods or a Bluetooth mouse — should connect within a few seconds</div></div>
+      </label>
+      <label class="ci" data-cat="8">
+        <input type="checkbox" /><div class="ct"><div class="t">AirDrop sends and receives a file</div><div class="d">AirDrop a photo from your phone to the Mac — should appear within seconds</div></div>
+      </label>
+
+      <!-- BATTERY & CHARGING -->
+      <div class="cat"><span class="ico">🔋</span> Battery & Charging <span class="cp" id="cp-9"></span></div>
+
+      <label class="ci fi" data-cat="9">
+        <input type="checkbox" /><div class="ct"><div class="t">Battery percentage shown in menu bar is plausible</div><div class="d">Look at the battery icon top-right — if it says 1% or 100% with no explanation, be suspicious</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci" data-cat="9">
+        <input type="checkbox" /><div class="ct"><div class="t">MagSafe charging light changes amber → green as expected</div><div class="d">Leave plugged in for a minute — amber = actively charging, green = full or topped off</div></div>
+      </label>
+      <label class="ci" data-cat="9">
+        <input type="checkbox" /><div class="ct"><div class="t">Battery drains slowly during normal use (not rapidly)</div><div class="d">Unplug and use normally for 5 minutes — percentage should barely move</div></div>
+      </label>
+      <label class="ci" data-cat="9">
+        <input type="checkbox" /><div class="ct"><div class="t">Optimized Battery Charging is on</div><div class="d">System Settings → Battery → Battery Health → make sure it's enabled</div></div>
+      </label>
+      <label class="ci" data-cat="9">
+        <input type="checkbox" /><div class="ct"><div class="t">Low Power Mode toggle works</div><div class="d">System Settings → Battery → toggle Low Power Mode on and off</div></div>
+      </label>
+
+      <!-- PERFORMANCE -->
+      <div class="cat"><span class="ico">⚡</span> Performance & Thermals <span class="cp" id="cp-10"></span></div>
+
+      <label class="ci" data-cat="10">
+        <input type="checkbox" /><div class="ct"><div class="t">Fans are quiet at idle (M2 Pro is fanless at idle)</div><div class="d">Sit in silence with the Mac doing nothing — you should hear absolutely nothing</div></div>
+      </label>
+      <label class="ci" data-cat="10">
+        <input type="checkbox" /><div class="ct"><div class="t">Stress test: fans spin up but not grind or rattle</div><div class="d">In Terminal run: <code>yes > /dev/null &amp; yes > /dev/null &amp;</code> — fans should spin up smoothly. Kill after 30s: <code>killall yes</code></div></div>
+      </label>
+      <label class="ci" data-cat="10">
+        <input type="checkbox" /><div class="ct"><div class="t">No lag opening 5+ apps simultaneously</div><div class="d">Open Safari, Photos, Mail, Finder, Calendar, Preview all at once — should feel snappy</div></div>
+      </label>
+      <label class="ci" data-cat="10">
+        <input type="checkbox" /><div class="ct"><div class="t">4K YouTube plays smoothly without stuttering</div><div class="d">Open YouTube, set a video to 4K 60fps — should play with no dropped frames</div></div>
+      </label>
+      <label class="ci" data-cat="10">
+        <input type="checkbox" /><div class="ct"><div class="t">Body doesn't get hot at idle (warm is fine, hot is not)</div><div class="d">After 5 min of light use, bottom of Mac should be room temperature or slightly warm — not hot to touch</div></div>
+      </label>
+
+      <!-- SLEEP & WAKE -->
+      <div class="cat"><span class="ico">😴</span> Sleep, Wake & Boot <span class="cp" id="cp-11"></span></div>
+
+      <label class="ci fi" data-cat="11">
+        <input type="checkbox" /><div class="ct"><div class="t">Mac wakes from sleep instantly (no delay)</div><div class="d">Close the lid for 10 seconds, open it — should wake within 1–2 seconds to login screen</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci" data-cat="11">
+        <input type="checkbox" /><div class="ct"><div class="t">Touch ID unlocks from sleep</div><div class="d">After waking from sleep, touch the power button — should unlock without typing password</div></div>
+      </label>
+      <label class="ci" data-cat="11">
+        <input type="checkbox" /><div class="ct"><div class="t">Boot from cold start is fast (under 20 seconds)</div><div class="d">Ask seller to restart — time it. M2 Pro should boot to login screen in under 15 seconds</div></div>
+      </label>
+      <label class="ci" data-cat="11">
+        <input type="checkbox" /><div class="ct"><div class="t">No kernel panic or crash on startup</div><div class="d">Watch for any crash screens or unexpected reboots during the test session</div></div>
+      </label>
+
+      <!-- SOFTWARE & SECURITY -->
+      <div class="cat"><span class="ico">🛡️</span> Software & Security <span class="cp" id="cp-12"></span></div>
+
+      <label class="ci fi" data-cat="12">
+        <input type="checkbox" /><div class="ct"><div class="t">No unusual login items or startup agents</div><div class="d">System Settings → General → Login Items — should be minimal. Lots of unknown items = suspicious</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci fi" data-cat="12">
+        <input type="checkbox" /><div class="ct"><div class="t">App Store is accessible (not blocked by corporate policy)</div><div class="d">Open App Store — if it shows an error or requires a business login, MDM may still be active</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci" data-cat="12">
+        <input type="checkbox" /><div class="ct"><div class="t">System Settings loads fully without errors</div><div class="d">Open System Settings and click through a few panes — should all load without spinning or crashing</div></div>
+      </label>
+      <label class="ci" data-cat="12">
+        <input type="checkbox" /><div class="ct"><div class="t">macOS is up to date (or close to latest)</div><div class="d">System Settings → General → Software Update. If it's more than 2 major versions behind, the seller may have avoided updates</div></div>
+      </label>
+      <label class="ci wi" data-cat="12">
+        <input type="checkbox" /><div class="ct"><div class="t">No pirated software or suspicious apps in /Applications</div><div class="d">Open /Applications in Finder and scroll through — anything cracked or shady is a bad sign</div></div><span class="bdg w">WARN</span>
+      </label>
+
+      <!-- FACTORY RESET -->
+      <div class="cat"><span class="ico">🔄</span> Factory Reset Verification <span class="cp" id="cp-13"></span></div>
+
+      <label class="ci fi" data-cat="13">
+        <input type="checkbox" /><div class="ct"><div class="t">Ask seller to erase and reinstall macOS in front of you</div><div class="d">System Settings → General → Transfer or Reset → Erase All Content and Settings. This is the gold standard and removes all personal data and activation concerns</div></div><span class="bdg c">GOLD STANDARD</span>
+      </label>
+      <label class="ci fi" data-cat="13">
+        <input type="checkbox" /><div class="ct"><div class="t">First boot shows language/region setup screen (means truly erased)</div><div class="d">After erase, Mac should boot to the "Hello" setup screen — not someone's desktop</div></div><span class="bdg c">CRITICAL</span>
+      </label>
+      <label class="ci" data-cat="13">
+        <input type="checkbox" /><div class="ct"><div class="t">No Activation Lock prompt during setup</div><div class="d">If Mac prompts for an Apple ID during setup and won't let you skip — walk away. Activation lock.</div></div>
+      </label>
+      <label class="ci" data-cat="13">
+        <input type="checkbox" /><div class="ct"><div class="t">You can create a brand new user account</div><div class="d">Complete setup with a test Apple ID or skip sign-in — confirm you reach a working desktop</div></div>
+      </label>
+
+    </div><!-- /card-body -->
+  </div><!-- /card -->
+
+  <!-- VERDICT BOX -->
+  <div id="vbox">
+    <div class="vi">📋</div>
+    <div class="vt">Complete all checks to see verdict</div>
+    <div class="vs">Tick items above as you verify them</div>
+  </div>
+
+  <button class="rbtn" onclick="resetAll()">Reset all checks</button>
+
+  <p style="text-align:center;font-size:12px;color:var(--mu);margin-top:32px">
+    Remember: even a perfect score here doesn't replace a factory reset witnessed by you before payment.
+  </p>
+
+</div><!-- /wrap -->
+
+<script>
+  // ── state ────────────────────────────────────────────
+  const CATS = 14;
+  let total = 0, checked = 0;
+  let catTotals = new Array(CATS).fill(0);
+  let catChecked = new Array(CATS).fill(0);
+
+  function init() {
+    const items = document.querySelectorAll('.ci');
+    total = items.length;
+    items.forEach(item => {
+      const cat = parseInt(item.dataset.cat);
+      catTotals[cat]++;
+      const cb = item.querySelector('input[type=checkbox]');
+      cb.addEventListener('change', () => {
+        if (cb.checked) { checked++; catChecked[cat]++; item.classList.add('ck'); }
+        else            { checked--; catChecked[cat]--; item.classList.remove('ck'); }
+        updateUI();
+      });
+    });
+    updateUI();
+  }
+
+  function updateUI() {
+    // progress fill
+    const pct = total > 0 ? (checked / total) * 100 : 0;
+    document.getElementById('pgfill').style.width = pct + '%';
+    document.getElementById('pgcount').textContent = checked + ' / ' + total;
+
+    // fill color
+    if (pct < 50)       document.getElementById('pgfill').style.background = 'var(--r)';
+    else if (pct < 80)  document.getElementById('pgfill').style.background = 'var(--y)';
+    else                document.getElementById('pgfill').style.background = 'var(--g)';
+
+    // per-category counters
+    for (let i = 0; i < CATS; i++) {
+      const el = document.getElementById('cp-' + i);
+      if (el) el.textContent = catChecked[i] + '/' + catTotals[i];
+    }
+
+    // verdict badge + box
+    const vbadge = document.getElementById('vbadge');
+    const vbox   = document.getElementById('vbox');
+
+    if (checked === 0) {
+      vbadge.textContent = '—';
+      vbadge.style.background = 'var(--bdr)';
+      vbadge.style.color = 'var(--mu)';
+      vbox.className = '';
+      vbox.querySelector('.vi').textContent = '📋';
+      vbox.querySelector('.vt').textContent = 'Complete all checks to see verdict';
+      vbox.querySelector('.vs').textContent = 'Tick items above as you verify them';
+      return;
+    }
+
+    // count failed criticals (fi items that are NOT checked)
+    const criticals = document.querySelectorAll('.ci.fi');
+    let failedCriticals = 0;
+    criticals.forEach(c => { if (!c.querySelector('input').checked) failedCriticals++; });
+
+    if (checked < total) {
+      vbadge.textContent = Math.round(pct) + '% done';
+      vbadge.style.background = '#fef3c7';
+      vbadge.style.color = 'var(--y)';
+      vbox.className = 'vy';
+      vbox.querySelector('.vi').textContent = '🔍';
+      vbox.querySelector('.vt').textContent = 'Checking in progress…';
+      vbox.querySelector('.vs').textContent = (total - checked) + ' items remaining. ' + failedCriticals + ' critical checks not yet confirmed.';
+    } else {
+      // all done
+      const failedWarn = document.querySelectorAll('.ci.wi').length - Array.from(document.querySelectorAll('.ci.wi')).filter(c => c.querySelector('input').checked).length;
+      if (failedCriticals === 0) {
+        vbadge.textContent = '🟢 BUY IT';
+        vbadge.style.background = '#dcfce7';
+        vbadge.style.color = 'var(--g)';
+        vbox.className = 'vg';
+        vbox.querySelector('.vi').textContent = '🟢';
+        vbox.querySelector('.vt').textContent = 'Safe to Buy';
+        vbox.querySelector('.vs').textContent = 'All ' + total + ' checks passed. Witness the factory reset, then pay.';
+      } else {
+        vbadge.textContent = '🔴 ISSUES';
+        vbadge.style.background = '#fee2e2';
+        vbadge.style.color = 'var(--r)';
+        vbox.className = 'vr';
+        vbox.querySelector('.vi').textContent = '🔴';
+        vbox.querySelector('.vt').textContent = failedCriticals + ' Critical Check' + (failedCriticals > 1 ? 's' : '') + ' Failed';
+        vbox.querySelector('.vs').textContent = 'Do not buy until all red-badge items are resolved. Walk away or negotiate hard.';
+      }
+    }
+  }
+
+  function copyScript() {
+    const text = document.getElementById('script-code').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  function resetAll() {
+    document.querySelectorAll('.ci input[type=checkbox]').forEach(cb => {
+      cb.checked = false;
+      cb.closest('.ci').classList.remove('ck');
+    });
+    checked = 0;
+    catChecked = new Array(CATS).fill(0);
+    updateUI();
+  }
+
+  init();
+</script>
+</body>
+</html>
